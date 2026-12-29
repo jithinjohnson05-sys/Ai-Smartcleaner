@@ -1,0 +1,24 @@
+name: Build APK
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: unzip -q '*.zip'
+      - run: sed -i '/^android {/a compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }' SmartCleanerAI/app/build.gradle.kts
+      - run: gradle assembleDebug
+        working-directory: SmartCleanerAI
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SmartCleanerAI-apk
+          path: SmartCleanerAI/app/build/outputs/apk/debug/app-debug.apk
